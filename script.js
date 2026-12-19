@@ -15,6 +15,9 @@ function monthly(){
  if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}
  const palette=['#527cf2','#18a879','#e49a42','#a477e8','#e36b83'];
  const chartOptions=options('Mėnesio reikšmė');
+ // YoY slenkančios sumos yra panašaus dydžio, todėl ašį priartiname prie duomenų intervalo,
+ // kad mėnesiniai svyravimai būtų aiškiai matomi (vietoje priverstinio nulio).
+
  let labels,datasets,description;
  if(chartMode==='all'){
   const rows=selectedRows();
@@ -49,13 +52,22 @@ function monthly(){
  }
  if(monthlyChart)monthlyChart.destroy();
  if(datasets.length){
-  monthlyChart=new Chart($('monthly'),{type:'line',data:{labels,datasets},options:{...chartOptions,plugins:{...chartOptions.plugins,legend:{display:chartMode==='selected',position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:7,font:{size:10}}}}}});
+  let finalOptions=chartOptions;
+  if(chartMode==='yoy'){
+   const vals=datasets.flatMap(ds=>ds.data).filter(v=>Number.isFinite(v));
+   if(vals.length){
+    const lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo;
+    const pad=span===0?Math.max(Math.abs(lo)*.05,1):span*.12;
+    finalOptions={...chartOptions,scales:{...chartOptions.scales,y:{...chartOptions.scales.y,beginAtZero:false,min:lo-pad,max:hi+pad}}};
+   }
+  }
+  monthlyChart=new Chart($('monthly'),{type:'line',data:{labels,datasets},options:{...finalOptions,plugins:{...finalOptions.plugins,legend:{display:chartMode==='selected',position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:7,font:{size:10}}}}}});
  }else{$('monthly').getContext('2d').clearRect(0,0,$('monthly').width,$('monthly').height);}
  $('range').textContent=description;
  $('chartYears').hidden=chartMode!=='selected';
  $('yoyUnits').hidden=chartMode!=='yoy';
  document.querySelectorAll('[data-yoy-unit]').forEach(button=>{const active=button.dataset.yoyUnit===yoyUnit;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
- document.querySelectorAll('.chart-mode').forEach(button=>{const active=button.dataset.mode===chartMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+ document.querySelectorAll('.chart-mode[data-mode]').forEach(button=>{const active=button.dataset.mode===chartMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
 }
 function tableRows(){const y=$('periodYear').value,q=$('search').value.trim().toLocaleLowerCase('lt');return data.filter(d=>(y==='all'||String(d.year)===y)&&(!q||(months[d.month]+' '+d.year+' '+d.year+'-'+String(d.month+1).padStart(2,'0')).toLocaleLowerCase('lt').includes(q))).sort((a,b)=>{let n=sort==='value'?a.value-b.value:sort==='year'?a.year-b.year||a.month-b.month:a.date-b.date;return n*direction;});}
 function table(){const rows=tableRows();$('rows').innerHTML=rows.map(d=>'<tr><td><strong>'+months[d.month]+'</strong></td><td><span class="year">'+d.year+'</span></td><td class="value">'+fmt(d.value)+'</td></tr>').join('');$('count').textContent=rows.length+' įrašai';}
