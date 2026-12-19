@@ -17,9 +17,11 @@ function monthly(){
  const chartOptions=options('Mėnesio reikšmė');
  let labels,datasets,description;
  if(chartMode==='all'){
-  labels=data.map(d=>label(d));
-  datasets=[{label:'2022–2026 m. dinamika',data:data.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
-  description='Visa mėnesinė dinamika nuo 2022 m. gruodžio iki 2026 m. gruodžio.';
+  const rows=selectedRows();
+  labels=rows.map(d=>label(d));
+  const first=rows[0],last=rows[rows.length-1];
+  datasets=rows.length?[{label:first.year===last.year?first.year+' m. dinamika':first.year+'–'+last.year+' m. dinamika',data:rows.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}]:[];
+  description=first&&last?'Mėnesinė dinamika: '+label(first)+' – '+label(last)+'.':'Pasirinktam laikotarpiui duomenų nėra.';
  }else{
   const checkedYears=[...document.querySelectorAll('[data-chart-year]:checked')].map(input=>Number(input.value));
   labels=short;
