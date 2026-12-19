@@ -139,3 +139,8 @@ main{min-width:0}
 .dialog-cancel{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 13px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
 .data-dialog .upload-controls{margin-top:14px}
 @media(max-width:600px){.upload-summary{align-items:flex-start;flex-direction:column}.data-dialog{padding:20px}.data-dialog .upload-start{width:100%}}
+
+.chart-year-select{min-width:150px;max-width:220px;min-height:34px;padding:7px 30px 7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-size:12px;line-height:1.5;cursor:pointer;outline-offset:2px}
+.chart-year-select:focus{border-color:var(--blue)}
+.chart-year-select option{padding:5px 8px}
+@media(max-width:800px){.chart-year-select{max-width:100%;width:100%}}
