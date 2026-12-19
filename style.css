@@ -145,4 +145,4 @@ main{min-width:0}
 .chart-year-select option{padding:5px 8px}
 @media(max-width:800px){.chart-year-select{max-width:100%;width:100%}}
 
-.live.user-data{color:var(--blue)}.live.user-data:first-letter{color:var(--blue)}
+.live{color:#1ca77a}.live:first-letter{color:#1ca77a}.live.user-data,.live.user-data:first-letter{color:var(--blue)}
