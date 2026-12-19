@@ -84,3 +84,15 @@ main{min-width:0}
 .year-chip:has(input:checked){border-color:var(--blue);background:var(--soft);color:var(--blue)}
 .year-chip input{width:12px;height:12px;margin:0;accent-color:var(--blue)}
 @media(max-width:800px){.chart-years{width:100%}}
+
+/* Mėnesių diagramos valdiklių aiškus atvaizdavimas */
+#menesiai .chart-controls{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important}
+#menesiai .chart-toggle{display:inline-flex!important;align-items:center!important;padding:3px!important;gap:3px!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--bg)!important}
+#menesiai .chart-mode{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:34px!important;padding:7px 12px!important;border:0!important;border-radius:6px!important;background:transparent!important;color:var(--muted)!important;font-size:11px!important;font-weight:700!important;cursor:pointer!important}
+#menesiai .chart-mode.active{background:var(--card)!important;color:var(--blue)!important;box-shadow:0 1px 4px #14264425!important}
+#menesiai .chart-years{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important}
+#menesiai .chart-years[hidden]{display:none!important}
+#menesiai .year-chip{display:inline-flex!important;align-items:center!important;gap:5px!important;padding:6px 9px!important;border:1px solid var(--line)!important;border-radius:7px!important;background:var(--card)!important;color:var(--muted)!important;font-size:11px!important;font-weight:700!important;cursor:pointer!important}
+#menesiai .year-chip:has(input:checked){border-color:var(--blue)!important;background:var(--card)!important;color:var(--blue)!important}
+#menesiai .year-chip input{width:13px!important;height:13px!important;margin:0!important;accent-color:var(--blue)}
+@media(max-width:800px){#menesiai .chart-controls{width:100%!important;align-items:flex-start!important}#menesiai .chart-years{width:100%!important}}
