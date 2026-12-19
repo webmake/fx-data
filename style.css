@@ -120,3 +120,22 @@ main{min-width:0}
 .data-input{display:block;width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:11px;font:12px/1.6 'DM Sans',sans-serif}
 .upload-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 #uploadStatus{font-size:10px;color:var(--muted);line-height:1.5}
+
+/* Duomenų šaltinio pasirinkimas ir įkėlimo dialogas */
+.upload-panel{padding:18px 20px}
+.upload-summary{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.upload-summary h2{margin:5px 0;font-size:16px}
+.upload-summary p{margin:0;color:var(--muted);font-size:11px}
+#dataStatus{display:block;margin-top:10px;color:var(--muted);font-size:10px}
+.data-dialog{width:min(560px,calc(100% - 28px));max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--card);color:var(--ink);box-shadow:0 24px 80px #10182845}
+.data-dialog::backdrop{background:#10182899;backdrop-filter:blur(3px)}
+.data-dialog h2{margin:6px 32px 8px 0;font:800 21px 'Manrope',sans-serif}
+.data-dialog>p,.data-dialog li{color:var(--muted);font-size:12px;line-height:1.6}
+.data-dialog ol{padding-left:20px;margin:12px 0 18px}
+.data-dialog li{padding-left:3px;margin:4px 0}
+.dialog-close-form{position:absolute;right:14px;top:14px}
+.dialog-x{width:32px;height:32px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.dialog-status{display:block;min-height:18px;margin-top:8px;color:#d05a50;font-size:11px}
+.dialog-cancel{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:9px 13px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.data-dialog .upload-controls{margin-top:14px}
+@media(max-width:600px){.upload-summary{align-items:flex-start;flex-direction:column}.data-dialog{padding:20px}.data-dialog .upload-start{width:100%}}
