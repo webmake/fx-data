@@ -76,3 +76,11 @@ main{min-width:0}
 .chart-year-wrap[hidden]{display:none}
 .chart-year-wrap select{border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);padding:7px 9px;font:inherit}
 @media(max-width:800px){.chart-controls{width:100%;justify-content:flex-start}}
+
+/* Kelių metų pasirinkimas mėnesinei diagramai */
+.chart-years{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chart-years[hidden]{display:none}
+.year-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer}
+.year-chip:has(input:checked){border-color:var(--blue);background:var(--soft);color:var(--blue)}
+.year-chip input{width:12px;height:12px;margin:0;accent-color:var(--blue)}
+@media(max-width:800px){.chart-years{width:100%}}
