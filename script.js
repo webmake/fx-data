@@ -87,12 +87,12 @@ function refresh(){const rows=selectedRows();kpis(rows);changes(rows);table();tr
 function exportCsv(){const lines=[['Mėnuo','Metai','Kiekis (kWh)'],...tableRows().map(d=>[months[d.month],d.year,d.value.toFixed(2)])];const csv=String.fromCharCode(0xFEFF)+lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join(String.fromCharCode(13,10)),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='duomenu-analize.csv';a.click();URL.revokeObjectURL(url);}
 function theme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');$('theme').textContent=dark?'☀':'☾';try{localStorage.setItem('fx-theme',dark?'dark':'light');}catch(error){console.warn('Temos nuostata neišsaugota:',error);}try{annual(selectedRows());}catch(error){console.error('Metinė diagrama nepasileido:',error);}try{monthly();}catch(error){console.error('Mėnesinė diagrama nepasileido:',error);}}
 function parsePastedValues(raw){
- const lines=raw.split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);
+ const lines=raw.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
  const parsed=[];
  for(const line of lines){
-  const cell=line.split('\\t')[0].trim();
+  const cell=line.split('\t')[0].trim();
   if(!cell)continue;
-  const normalized=cell.replace(/\\s/g,'').replace(',','.');
+  const normalized=cell.replace(/\s/g,'').replace(',','.');
   const value=Number(normalized);
   if(!Number.isFinite(value)||value<0)throw new Error('Neteisinga reikšmė: '+cell);
   parsed.push(value);
