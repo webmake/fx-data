@@ -40,7 +40,7 @@ function monthly(){
   datasets=rows.length?[{label:first.year===last.year?first.year+' m. dinamika':first.year+'–'+last.year+' m. dinamika',data:rows.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}]:[];
   description=first&&last?'Mėnesinė dinamika: '+label(first)+' – '+label(last)+'.':'Pasirinktam laikotarpiui duomenų nėra.';
  }else if(chartMode==='selected'){
-  const checkedYears=[...$('chartYears').selectedOptions].map(option=>Number(option.value));
+  const checkedYears=[...$('chartYears').querySelectorAll('input:checked')].map(input=>Number(input.value));
   labels=short;
   datasets=checkedYears.map(year=>{
    const i=years.indexOf(year);
@@ -89,8 +89,8 @@ function refreshPeriodControls(){
  const filter=$('periodYear'),old=filter.value;
  filter.innerHTML='<option value="all">Visi metai ('+years[0]+'–'+years[years.length-1]+')</option>'+years.map(y=>'<option value="'+y+'">'+y+' m.</option>').join('');
  filter.value=years.includes(Number(old))?old:'all';
- const checked=[...$('chartYears').selectedOptions].map(option=>Number(option.value));
- $('chartYears').innerHTML=years.map(y=>'<option value="'+y+'" '+(checked.length===0||checked.includes(y)?'selected':'')+'>'+y+' m.</option>').join('');
+ const checked=[...$('chartYears').querySelectorAll('input:checked')].map(input=>Number(input.value));
+ $('chartYears').innerHTML=years.map(y=>'<label class="year-chip"><input type="checkbox" value="'+y+'" '+(checked.length===0||checked.includes(y)?'checked':'')+'><span>'+y+' m.</span></label>').join('');
 }
 function refresh(){const rows=selectedRows();kpis(rows);changes(rows);table();try{annual(rows);}catch(error){console.error('Metinė diagrama nepasileido:',error);}try{monthly();}catch(error){console.error('Mėnesinė diagrama nepasileido:',error);}}
 function exportCsv(){const lines=[['Mėnuo','Metai','Kiekis (kWh)'],...tableRows().map(d=>[months[d.month],d.year,d.value.toFixed(2)])];const csv=String.fromCharCode(0xFEFF)+lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join(String.fromCharCode(13,10)),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='duomenu-analize.csv';a.click();URL.revokeObjectURL(url);}
