@@ -167,3 +167,24 @@ main{min-width:0}
  #menesiai .chart-mode{padding:7px 5px!important;font-size:9px!important;white-space:normal}
  #menesiai .chart-toggle.yoy-units{width:max-content;grid-template-columns:repeat(2,auto)}
 }
+
+
+/* Galutinis metų palyginimo valdiklių išdėstymas */
+#menesiai .sectionhead{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+#menesiai .chart-controls{display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;width:100%;min-width:0;flex-wrap:wrap}
+#menesiai .chart-toggle{display:flex;align-items:center;flex-wrap:nowrap;max-width:100%}
+#menesiai .chart-years{display:grid;grid-template-columns:1fr;align-content:start;gap:6px;width:220px;min-width:0;color:var(--muted);font-size:10px;font-weight:600}
+#menesiai .chart-years[hidden]{display:none!important}
+#menesiai .chart-year-select{display:block;width:100%;max-width:none;min-width:0;height:116px;min-height:116px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;line-height:1.5}
+#menesiai .chart-year-select option{padding:5px 7px}
+@media(max-width:800px){
+ #menesiai .chart-controls{align-items:stretch;flex-direction:column;gap:10px}
+ #menesiai .chart-toggle{width:max-content;max-width:100%;flex-wrap:wrap}
+ #menesiai .chart-years{width:100%;max-width:320px}
+ #menesiai .chart-year-select{width:100%;height:112px}
+}
+@media(max-width:420px){
+ #menesiai .chart-toggle{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #menesiai .chart-mode{padding:7px 5px!important;font-size:9px!important;white-space:normal}
+ #menesiai .chart-toggle.yoy-units{width:max-content;grid-template-columns:repeat(2,auto)}
+}
