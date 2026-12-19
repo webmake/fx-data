@@ -31,11 +31,21 @@ function monthly(){
   });
   description=datasets.length?'Metų palyginimas: '+checkedYears.join(', ')+'.':'Pasirink bent vienus metus palyginimui.';
  }else{
+  // Kiekvienam mėnesiui skaičiuojama paskutinių 12 mėnesių slenkanti suma.
+  // Procentinis YoY lygina ją su 12 mėnesių slenkančia suma prieš metus.
   const currentRows=selectedRows();
-  const comparisons=currentRows.filter(d=>data.some(p=>p.year===d.year-1&&p.month===d.month));
-  labels=comparisons.map(d=>short[d.month]+' '+d.year);
-  datasets=[{label:yoyUnit==='pct'?'YoY pokytis (%)':'YoY pokytis (kWh)',data:comparisons.map(d=>{const previous=data.find(p=>p.year===d.year-1&&p.month===d.month);return yoyUnit==='pct'?(d.value/previous.value-1)*100:d.value-previous.value;}),borderColor:palette[1],backgroundColor:palette[1],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
-  description='YoY: '+(yoyUnit==='pct'?'procentinis':'absoliutus')+' kiekvieno mėnesio pokytis, palyginti su tuo pačiu praėjusių metų mėnesiu. Pirmas palyginimas – 2023 m. gruodis.';
+  const rolling=data.map((d,i)=>({end:d, total:i>=11?data.slice(i-11,i+1).reduce((sum,row)=>sum+row.value,0):null}));
+  const points=rolling.filter((item,i)=>item.total!==null&&(yoyUnit!=='pct'||i>=23)&&
+    (currentRows.some(row=>row.year===item.end.year&&row.month===item.end.month)));
+  labels=points.map(item=>short[item.end.month]+' '+item.end.year);
+  datasets=[{label:yoyUnit==='pct'?'12 mėn. sumos pokytis (%)':'Slenkanti 12 mėn. suma (kWh)',data:points.map(item=>{
+    if(yoyUnit==='kwh')return item.total;
+    const previous=rolling[data.indexOf(item.end)-12];
+    return previous&&previous.total!==null?(item.total/previous.total-1)*100:null;
+  }),borderColor:palette[1],backgroundColor:palette[1],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
+  description=yoyUnit==='kwh'
+    ?'Kiekvieno mėnesio taškas – to mėnesio ir ankstesnių 11 mėnesių suma. Rodomi tik pilni 12 mėnesių laikotarpiai.'
+    :'12 mėn. sumos pokytis (%) lyginant su tokia pačia 12 mėn. suma prieš metus. Reikalingi 24 mėn. duomenys.';
  }
  if(monthlyChart)monthlyChart.destroy();
  if(datasets.length){
