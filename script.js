@@ -12,7 +12,17 @@ let annualChart,monthlyChart,sort='date',direction=1,chartMode='all',yoyUnit='kw
 function selectedRows(){const y=$('periodYear').value;return data.filter(d=>y==='all'||String(d.year)===y);}
 function selectedTotals(rows){const selectedYears=[...new Set(rows.map(d=>d.year))];return selectedYears.map(year=>({year,total:rows.filter(d=>d.year===year).reduce((sum,d)=>sum+d.value,0)}));}
 function kpis(rows){if(!rows.length)return;const sum=rows.reduce((s,d)=>s+d.value,0),max=rows.reduce((a,b)=>a.value>b.value?a:b),min=rows.reduce((a,b)=>a.value<b.value?a:b),last=rows[rows.length-1],periodTotals=selectedTotals(rows),completeTotals=periodTotals.filter(t=>rows.filter(d=>d.year===t.year).length===12),avg=completeTotals.length?completeTotals.reduce((s,t)=>s+t.total,0)/completeTotals.length:null;$('total').textContent=kwh(sum);$('avg').textContent=avg===null?'–':kwh(avg);$('max').textContent=kwh(max.value);$('maxdate').textContent=label(max);$('min').textContent=kwh(min.value);$('mindate').textContent=label(min);}
-function changes(rows=data){const periodTotals=selectedTotals(rows);$('changes').innerHTML=periodTotals.map((t,i)=>{if(t.year===2022)return '<div class="change"><span>2022 m.</span><b class="neutral">Tik gruodis</b></div>';if(t.year===2023&&periodTotals.length===1)return '<div class="change"><span>2023 m.</span><b class="neutral">Nelyginama*</b></div>';const previous=periodTotals[i-1];if(!previous)return '<div class="change"><span>'+t.year+' m.</span><b class="neutral">Nėra palyginimo</b></div>';const c=(t.total-previous.total)/previous.total*100;return '<div class="change"><span>'+t.year+' m.</span><b class="'+(c>=0?'up':'down')+'">'+(c>0?'+':'')+fmt(c)+' %</b></div>';}).join('');}
+function changes(rows=data){
+ const periodTotals=selectedTotals(rows);
+ $('changes').innerHTML=periodTotals.map((t,i)=>{
+  const currentRows=rows.filter(d=>d.year===t.year);
+  if(currentRows.length!==12)return '<div class="change"><span>'+t.year+' m.</span><b class="neutral">Dalinis laikotarpis</b></div>';
+  const previous=periodTotals[i-1],previousRows=previous?rows.filter(d=>d.year===previous.year):[];
+  if(!previous||previousRows.length!==12)return '<div class="change"><span>'+t.year+' m.</span><b class="neutral">Nėra pilnų metų palyginimui</b></div>';
+  const c=(t.total-previous.total)/previous.total*100;
+  return '<div class="change"><span>'+t.year+' m.</span><b class="'+(c>=0?'up':'down')+'">'+(c>0?'+':'')+fmt(c)+' %</b></div>';
+ }).join('');
+}
 function options(unit='kWh'){return{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#142644',padding:11,callbacks:{label:c=>{const value=Number.isFinite(c.parsed?.y)?c.parsed.y:Number(c.raw);return ' '+(c.dataset?.label||'Kiekis')+': '+fmt(value)+(unit==='%'?' %':' kWh');}}}},scales:{x:{grid:{display:false},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),font:{size:10}}},y:{beginAtZero:true,grid:{color:getComputedStyle(document.body).getPropertyValue('--line')},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),callback:v=>new Intl.NumberFormat('lt-LT',{notation:'compact',maximumFractionDigits:1}).format(v)}}}};}
 function annual(rows=data){if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}const periodTotals=selectedTotals(rows);if(annualChart)annualChart.destroy();annualChart=new Chart($('annual'),{type:'bar',data:{labels:periodTotals.map(t=>t.year+' m.'),datasets:[{label:'Metinis kiekis',data:periodTotals.map(t=>t.total),backgroundColor:'#527cf2',hoverBackgroundColor:'#315fdf',borderRadius:7,maxBarThickness:55}]},options:options('kWh')});}
 function monthly(){
