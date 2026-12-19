@@ -9,7 +9,7 @@ function selectedRows(){const y=$('periodYear').value;return data.filter(d=>y===
 function selectedTotals(rows){const selectedYears=[...new Set(rows.map(d=>d.year))];return selectedYears.map(year=>({year,total:rows.filter(d=>d.year===year).reduce((sum,d)=>sum+d.value,0)}));}
 function kpis(rows){if(!rows.length)return;const sum=rows.reduce((s,d)=>s+d.value,0),max=rows.reduce((a,b)=>a.value>b.value?a:b),min=rows.reduce((a,b)=>a.value<b.value?a:b),last=rows[rows.length-1],periodTotals=selectedTotals(rows),avg=periodTotals.reduce((s,t)=>s+t.total,0)/periodTotals.length;$('total').textContent=fmt(sum);$('avg').textContent=fmt(avg);$('max').textContent=fmt(max.value);$('maxdate').textContent=label(max);$('min').textContent=fmt(min.value);$('mindate').textContent=label(min);$('last').textContent=fmt(last.value);$('lastdate').textContent=label(last);}
 function changes(rows=data){const periodTotals=selectedTotals(rows);$('changes').innerHTML=periodTotals.map((t,i)=>{if(t.year===2022)return '<div class="change"><span>2022 m.</span><b class="neutral">Tik gruodis</b></div>';if(t.year===2023&&periodTotals.length===1)return '<div class="change"><span>2023 m.</span><b class="neutral">Nelyginama*</b></div>';const previous=periodTotals[i-1];if(!previous)return '<div class="change"><span>'+t.year+' m.</span><b class="neutral">Nėra palyginimo</b></div>';const c=(t.total-previous.total)/previous.total*100;return '<div class="change"><span>'+t.year+' m.</span><b class="'+(c>=0?'up':'down')+'">'+(c>0?'+':'')+fmt(c)+' %</b></div>';}).join('');}
-function options(title){return{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#142644',padding:11,callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),font:{size:10}}},y:{beginAtZero:true,grid:{color:getComputedStyle(document.body).getPropertyValue('--line')},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),callback:v=>new Intl.NumberFormat('lt-LT',{notation:'compact'}).format(v)}}}};}
+function options(title){return{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#142644',padding:11,callbacks:{label:c=>' '+c.dataset.label+': '+(chartMode==='yoy'?fmt(c.parsed.y)+' %':fmt(c.parsed.y))}}},scales:{x:{grid:{display:false},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),font:{size:10}}},y:{beginAtZero:chartMode!=='yoy',grid:{color:getComputedStyle(document.body).getPropertyValue('--line')},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),callback:v=>chartMode==='yoy'?fmt(v)+' %':new Intl.NumberFormat('lt-LT',{notation:'compact'}).format(v)}}}};}
 function annual(rows=data){if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}const periodTotals=selectedTotals(rows);if(annualChart)annualChart.destroy();annualChart=new Chart($('annual'),{type:'bar',data:{labels:periodTotals.map(t=>t.year+' m.'),datasets:[{data:periodTotals.map(t=>t.total),backgroundColor:'#527cf2',hoverBackgroundColor:'#315fdf',borderRadius:7,maxBarThickness:55}]},options:options('Metinė suma')});}
 function monthly(){
  if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}
@@ -22,7 +22,7 @@ function monthly(){
   const first=rows[0],last=rows[rows.length-1];
   datasets=rows.length?[{label:first.year===last.year?first.year+' m. dinamika':first.year+'–'+last.year+' m. dinamika',data:rows.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}]:[];
   description=first&&last?'Mėnesinė dinamika: '+label(first)+' – '+label(last)+'.':'Pasirinktam laikotarpiui duomenų nėra.';
- }else{
+ }else if(chartMode==='selected'){
   const checkedYears=[...document.querySelectorAll('[data-chart-year]:checked')].map(input=>Number(input.value));
   labels=short;
   datasets=checkedYears.map(year=>{
@@ -30,6 +30,11 @@ function monthly(){
    return{label:year+' m.',data:Array.from({length:12},(_,month)=>{const row=data.find(d=>d.year===year&&d.month===month);return row?row.value:null;}),borderColor:palette[i%palette.length],backgroundColor:palette[i%palette.length],tension:.3,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,spanGaps:false};
   });
   description=datasets.length?'Metų palyginimas: '+checkedYears.join(', ')+'.':'Pasirink bent vienus metus palyginimui.';
+ }else{
+  const comparisons=data.filter(d=>data.some(p=>p.year===d.year-1&&p.month===d.month));
+  labels=comparisons.map(d=>short[d.month]+' '+d.year);
+  datasets=[{label:'Pokytis per metus (YoY)',data:comparisons.map(d=>{const previous=data.find(p=>p.year===d.year-1&&p.month===d.month);return (d.value/previous.value-1)*100;}),borderColor:palette[1],backgroundColor:palette[1],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
+  description='YoY: kiekvieno mėnesio pokytis, palyginti su tuo pačiu praėjusių metų mėnesiu. Pirmas palyginimas – 2023 m. gruodis.';
  }
  if(monthlyChart)monthlyChart.destroy();
  if(datasets.length){
