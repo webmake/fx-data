@@ -9,7 +9,32 @@ function kpis(rows){const sum=rows.reduce((s,d)=>s+d.value,0),max=rows.reduce((a
 function changes(){$('changes').innerHTML=totals.map((t,i)=>{if(i===0)return '<div class="change"><span>2022 m.</span><b class="neutral">Tik gruodis</b></div>';if(i===1)return '<div class="change"><span>2023 m.</span><b class="neutral">Nelyginama*</b></div>';const p=totals[i-1].total,c=(t.total-p)/p*100;return '<div class="change"><span>'+t.year+' m.</span><b class="'+(c>=0?'up':'down')+'">'+(c>0?'+':'')+fmt(c)+' %</b></div>';}).join('');}
 function options(title){return{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},plugins:{legend:{display:false},tooltip:{backgroundColor:'#142644',padding:11,callbacks:{label:c=>' '+c.dataset.label+': '+fmt(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),font:{size:10}}},y:{beginAtZero:true,grid:{color:getComputedStyle(document.body).getPropertyValue('--line')},ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted'),callback:v=>new Intl.NumberFormat('lt-LT',{notation:'compact'}).format(v)}}}};}
 function annual(){if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}if(annualChart)annualChart.destroy();annualChart=new Chart($('annual'),{type:'bar',data:{labels:totals.map(t=>t.year+' m.'),datasets:[{data:totals.map(t=>t.total),backgroundColor:'#527cf2',hoverBackgroundColor:'#315fdf',borderRadius:7,maxBarThickness:55}]},options:options('Metinė suma')});}
-function monthly(){if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}const palette=['#527cf2','#18a879','#e49a42','#a477e8','#e36b83'];const checkedYears=[...document.querySelectorAll('[data-chart-year]:checked')].map(input=>Number(input.value));const visibleYears=chartMode==='selected'?checkedYears:years;const datasets=visibleYears.map(year=>{const i=years.indexOf(year);return{label:year+' m.',data:Array.from({length:12},(_,month)=>{const row=data.find(d=>d.year===year&&d.month===month);return row?row.value:null;}),borderColor:palette[i%palette.length],backgroundColor:palette[i%palette.length],tension:.3,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,spanGaps:false};});if(monthlyChart)monthlyChart.destroy();const chartOptions=options('Mėnesio reikšmė');if(datasets.length){monthlyChart=new Chart($('monthly'),{type:'line',data:{labels:short,datasets},options:{...chartOptions,plugins:{...chartOptions.plugins,legend:{display:true,position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:7,font:{size:10}}}}}});}else{$('monthly').getContext('2d').clearRect(0,0,$('monthly').width,$('monthly').height);}$('range').textContent=chartMode==='all'?'Visų metų mėnesinių reikšmių palyginimas (2022–2026 m.)':datasets.length?'Lyginami metai: '+visibleYears.join(', '):'Pasirink bent vienus metus palyginimui.';$('chartYears').hidden=chartMode!=='selected';document.querySelectorAll('.chart-mode').forEach(button=>{const active=button.dataset.mode===chartMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
+function monthly(){
+ if(typeof Chart==='undefined'){console.error('Chart.js biblioteka nepasiekiama');return;}
+ const palette=['#527cf2','#18a879','#e49a42','#a477e8','#e36b83'];
+ const chartOptions=options('Mėnesio reikšmė');
+ let labels,datasets,description;
+ if(chartMode==='all'){
+  labels=data.map(d=>label(d));
+  datasets=[{label:'2022–2026 m. dinamika',data:data.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
+  description='Visa mėnesinė dinamika nuo 2022 m. gruodžio iki 2026 m. gruodžio.';
+ }else{
+  const checkedYears=[...document.querySelectorAll('[data-chart-year]:checked')].map(input=>Number(input.value));
+  labels=short;
+  datasets=checkedYears.map(year=>{
+   const i=years.indexOf(year);
+   return{label:year+' m.',data:Array.from({length:12},(_,month)=>{const row=data.find(d=>d.year===year&&d.month===month);return row?row.value:null;}),borderColor:palette[i%palette.length],backgroundColor:palette[i%palette.length],tension:.3,borderWidth:2.5,pointRadius:3,pointHoverRadius:6,spanGaps:false};
+  });
+  description=datasets.length?'Metų palyginimas: '+checkedYears.join(', ')+'.':'Pasirink bent vienus metus palyginimui.';
+ }
+ if(monthlyChart)monthlyChart.destroy();
+ if(datasets.length){
+  monthlyChart=new Chart($('monthly'),{type:'line',data:{labels,datasets},options:{...chartOptions,plugins:{...chartOptions.plugins,legend:{display:chartMode==='selected',position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:7,font:{size:10}}}}}});
+ }else{$('monthly').getContext('2d').clearRect(0,0,$('monthly').width,$('monthly').height);}
+ $('range').textContent=description;
+ $('chartYears').hidden=chartMode!=='selected';
+ document.querySelectorAll('.chart-mode').forEach(button=>{const active=button.dataset.mode===chartMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
+}
 function tableRows(){const y=$('tableYear').value,q=$('search').value.trim().toLocaleLowerCase('lt');return data.filter(d=>(y==='all'||String(d.year)===y)&&(!q||(months[d.month]+' '+d.year+' '+d.year+'-'+String(d.month+1).padStart(2,'0')).toLocaleLowerCase('lt').includes(q))).sort((a,b)=>{let n=sort==='value'?a.value-b.value:sort==='year'?a.year-b.year||a.month-b.month:a.date-b.date;return n*direction;});}
 function table(){const rows=tableRows();$('rows').innerHTML=rows.map(d=>'<tr><td><strong>'+months[d.month]+'</strong></td><td><span class="year">'+d.year+'</span></td><td class="value">'+fmt(d.value)+'</td></tr>').join('');$('count').textContent=rows.length+' įrašai';}
 function refresh(){kpis(data);table();try{annual();}catch(error){console.error('Metinė diagrama nepasileido:',error);}try{monthly();}catch(error){console.error('Mėnesinė diagrama nepasileido:',error);}}
