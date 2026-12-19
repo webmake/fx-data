@@ -31,7 +31,8 @@ function monthly(){
   });
   description=datasets.length?'Metų palyginimas: '+checkedYears.join(', ')+'.':'Pasirink bent vienus metus palyginimui.';
  }else{
-  const comparisons=data.filter(d=>data.some(p=>p.year===d.year-1&&p.month===d.month));
+  const currentRows=selectedRows();
+  const comparisons=currentRows.filter(d=>data.some(p=>p.year===d.year-1&&p.month===d.month));
   labels=comparisons.map(d=>short[d.month]+' '+d.year);
   datasets=[{label:'Pokytis per metus (YoY)',data:comparisons.map(d=>{const previous=data.find(p=>p.year===d.year-1&&p.month===d.month);return (d.value/previous.value-1)*100;}),borderColor:palette[1],backgroundColor:palette[1],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}];
   description='YoY: kiekvieno mėnesio pokytis, palyginti su tuo pačiu praėjusių metų mėnesiu. Pirmas palyginimas – 2023 m. gruodis.';
