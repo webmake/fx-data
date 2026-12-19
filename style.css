@@ -188,3 +188,12 @@ main{min-width:0}
  #menesiai .chart-mode{padding:7px 5px!important;font-size:9px!important;white-space:normal}
  #menesiai .chart-toggle.yoy-units{width:max-content;grid-template-columns:repeat(2,auto)}
 }
+
+
+/* Metų palyginimas: grąžinti kompaktiškus checkbox pasirinkimus */
+#menesiai .chart-years{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;width:auto!important;max-width:100%!important;color:var(--muted);font-size:10px;font-weight:600}
+#menesiai .chart-year-options{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#menesiai .year-chip{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:6px 9px!important;border:1px solid var(--line)!important;border-radius:7px!important;background:var(--card)!important;color:var(--muted)!important;font-size:11px!important;font-weight:700!important;cursor:pointer!important}
+#menesiai .year-chip:has(input:checked){border-color:var(--blue)!important;background:var(--soft)!important;color:var(--blue)!important}
+#menesiai .year-chip input{width:13px!important;height:13px!important;margin:0!important;accent-color:var(--blue)!important}
+@media(max-width:800px){#menesiai .chart-years{width:100%!important}#menesiai .chart-year-options{width:100%;gap:6px}}
