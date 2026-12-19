@@ -107,3 +107,7 @@ main{min-width:0}
 #yoyUnits[hidden]{display:none!important}
 #yoyUnits{display:inline-flex;align-items:center;gap:3px}
 #yoyUnits .chart-mode{min-width:42px}
+
+
+/* Paslėptas YoY vienetų valdiklis turi likti paslėptas ir dėl bendrų !important stilių. */
+#menesiai #yoyUnits[hidden]{display:none!important}
