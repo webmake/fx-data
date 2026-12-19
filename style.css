@@ -101,3 +101,9 @@ main{min-width:0}
 .period-filter{display:grid;gap:7px;min-width:190px;color:var(--muted);font-size:10px;font-weight:600}
 .period-filter select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:10px 13px;min-height:38px}
 @media(max-width:800px){.heading{align-items:flex-start;gap:16px;flex-direction:column}.period-filter{width:100%;max-width:320px}}
+
+
+/* YoY vienetų perjungiklis */
+#yoyUnits[hidden]{display:none!important}
+#yoyUnits{display:inline-flex;align-items:center;gap:3px}
+#yoyUnits .chart-mode{min-width:42px}
