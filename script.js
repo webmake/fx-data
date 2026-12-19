@@ -40,7 +40,7 @@ function monthly(){
   datasets=rows.length?[{label:first.year===last.year?first.year+' m. dinamika':first.year+'–'+last.year+' m. dinamika',data:rows.map(d=>d.value),borderColor:palette[0],backgroundColor:palette[0],tension:.3,borderWidth:2.5,pointRadius:2,pointHoverRadius:5,spanGaps:false}]:[];
   description=first&&last?'Mėnesinė dinamika: '+label(first)+' – '+label(last)+'.':'Pasirinktam laikotarpiui duomenų nėra.';
  }else if(chartMode==='selected'){
-  const checkedYears=[...document.querySelectorAll('[data-chart-year]:checked')].map(input=>Number(input.value));
+  const checkedYears=[...$('chartYears').selectedOptions].map(option=>Number(option.value));
   labels=short;
   datasets=checkedYears.map(year=>{
    const i=years.indexOf(year);
@@ -78,7 +78,7 @@ function monthly(){
   monthlyChart=new Chart($('monthly'),{type:'line',data:{labels,datasets},options:{...finalOptions,plugins:{...finalOptions.plugins,legend:{display:chartMode==='selected',position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:7,font:{size:10}}}}}});
  }else{$('monthly').getContext('2d').clearRect(0,0,$('monthly').width,$('monthly').height);}
  $('range').textContent=description;
- $('chartYears').hidden=chartMode!=='selected';
+ $('chartYearsLabel').hidden=chartMode!=='selected';
  $('yoyUnits').hidden=chartMode!=='yoy';
  document.querySelectorAll('[data-yoy-unit]').forEach(button=>{const active=button.dataset.yoyUnit===yoyUnit;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
  document.querySelectorAll('.chart-mode[data-mode]').forEach(button=>{const active=button.dataset.mode===chartMode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
@@ -89,9 +89,8 @@ function refreshPeriodControls(){
  const filter=$('periodYear'),old=filter.value;
  filter.innerHTML='<option value="all">Visi metai ('+years[0]+'–'+years[years.length-1]+')</option>'+years.map(y=>'<option value="'+y+'">'+y+' m.</option>').join('');
  filter.value=years.includes(Number(old))?old:'all';
- const checked=[...document.querySelectorAll('[data-chart-year]:checked')].map(el=>Number(el.value));
- $('chartYears').innerHTML=years.map(y=>'<label class="year-chip"><input type="checkbox" data-chart-year value="'+y+'" '+(checked.length===0||checked.includes(y)?'checked':'')+'>'+y+'</label>').join('');
- document.querySelectorAll('[data-chart-year]').forEach(input=>input.addEventListener('change',monthly));
+ const checked=[...$('chartYears').selectedOptions].map(option=>Number(option.value));
+ $('chartYears').innerHTML=years.map(y=>'<option value="'+y+'" '+(checked.length===0||checked.includes(y)?'selected':'')+'>'+y+' m.</option>').join('');
 }
 function refresh(){const rows=selectedRows();kpis(rows);changes(rows);table();try{annual(rows);}catch(error){console.error('Metinė diagrama nepasileido:',error);}try{monthly();}catch(error){console.error('Mėnesinė diagrama nepasileido:',error);}}
 function exportCsv(){const lines=[['Mėnuo','Metai','Kiekis (kWh)'],...tableRows().map(d=>[months[d.month],d.year,d.value.toFixed(2)])];const csv=String.fromCharCode(0xFEFF)+lines.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join(String.fromCharCode(13,10)),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='duomenu-analize.csv';a.click();URL.revokeObjectURL(url);}
@@ -119,4 +118,4 @@ function applyPastedData(){
   $('dataStatus').textContent='Įkelti tavo duomenys: '+values.length+' mėn. ('+label(data[0])+' – '+label(data.at(-1))+').';$('uploadStatus').textContent='';$('dataDialog').close();
  }catch(error){$('uploadStatus').textContent=error.message;}
 }
-document.addEventListener('DOMContentLoaded',()=>{if(localStorage.getItem('fx-theme')==='dark'){document.body.classList.add('dark');$('theme').textContent='☀';}refreshPeriodControls();$('openDataDialog').addEventListener('click',()=>$('dataDialog').showModal());$('cancelData').addEventListener('click',()=>$('dataDialog').close());$('applyData').addEventListener('click',applyPastedData);$('periodYear').addEventListener('change',refresh);$('search').addEventListener('input',table);$('csv').addEventListener('click',exportCsv);$('theme').addEventListener('click',theme);document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.sort;if(sort===key)direction*=-1;else{sort=key;direction=key==='value'?-1:1;}table();}));document.querySelectorAll('.chart-mode[data-mode]').forEach(button=>button.addEventListener('click',()=>{chartMode=button.dataset.mode;monthly();}));document.querySelectorAll('[data-yoy-unit]').forEach(button=>button.addEventListener('click',()=>{yoyUnit=button.dataset.yoyUnit;monthly();}));refresh();});
+document.addEventListener('DOMContentLoaded',()=>{if(localStorage.getItem('fx-theme')==='dark'){document.body.classList.add('dark');$('theme').textContent='☀';}refreshPeriodControls();$('chartYears').addEventListener('change',monthly);$('openDataDialog').addEventListener('click',()=>$('dataDialog').showModal());$('cancelData').addEventListener('click',()=>$('dataDialog').close());$('applyData').addEventListener('click',applyPastedData);$('periodYear').addEventListener('change',refresh);$('search').addEventListener('input',table);$('csv').addEventListener('click',exportCsv);$('theme').addEventListener('click',theme);document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.sort;if(sort===key)direction*=-1;else{sort=key;direction=key==='value'?-1:1;}table();}));document.querySelectorAll('.chart-mode[data-mode]').forEach(button=>button.addEventListener('click',()=>{chartMode=button.dataset.mode;monthly();}));document.querySelectorAll('[data-yoy-unit]').forEach(button=>button.addEventListener('click',()=>{yoyUnit=button.dataset.yoyUnit;monthly();}));refresh();});
