@@ -111,3 +111,12 @@ main{min-width:0}
 
 /* Paslėptas YoY vienetų valdiklis turi likti paslėptas ir dėl bendrų !important stilių. */
 #menesiai #yoyUnits[hidden]{display:none!important}
+
+/* Duomenų įkėlimo valdikliai */
+.upload-panel .sectionhead{margin-bottom:14px}
+.upload-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.upload-start{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:600;min-width:150px}
+.upload-start select,.upload-start input{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:9px 11px;min-height:36px;font:inherit}
+.data-input{display:block;width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:11px;font:12px/1.6 'DM Sans',sans-serif}
+.upload-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#uploadStatus{font-size:10px;color:var(--muted);line-height:1.5}
