@@ -59,3 +59,10 @@ main{min-width:0}
   #lentele footer,.foot{gap:8px;line-height:1.5;flex-direction:column}
   #lentele footer span:last-child{text-align:left}
 }
+
+/* Mobile sidebar overflow guard */
+@media(max-width:800px){
+  .sidebar>small{display:none!important}
+  .sidebar{max-width:100%;overflow-x:auto;overflow-y:hidden}
+  .sidebar .nav{flex:0 0 auto}
+}
